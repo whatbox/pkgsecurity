@@ -1,10 +1,11 @@
+from logging import Logger
 import requests
 import time
 import logging
-from typing import List, Dict, Optional, Any
+from typing import Any
 from packaging.version import parse as parse_version, InvalidVersion
 
-logger = logging.getLogger(__name__)
+logger: Logger = logging.getLogger(__name__)
 
 class NVD:
     BASE_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
@@ -14,11 +15,11 @@ class NVD:
 
     @staticmethod
     def fetch_cve(cve_id: str) -> dict[str, Any]:
-        params = {'cveId': cve_id}
+        params: dict[str, str] = {'cveId': cve_id}
         return NVD._make_request(params)['vulnerabilities'][0]['cve']
 
     @staticmethod
-    def search(options: Dict[str, Any] = None) -> list[dict[str, Any]]:
+    def search(options: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         if options is None:
             options = {}
         
@@ -101,7 +102,7 @@ class NVD:
         return True
 
     @staticmethod
-    def evaluate_cpe_match(cpe_match: List[Dict[str, Any]], version: str) -> bool:
+    def evaluate_cpe_match(cpe_match: list[dict[str, Any]], version: str) -> bool:
         for match in cpe_match:
             criteria = match['criteria']
             cpe_parts = criteria.split(':')
@@ -119,7 +120,7 @@ class NVD:
         return False
 
     @staticmethod
-    def evaluate_configuration(cpe_prefix: str, node: Dict[str, Any], version: str) -> Optional[bool]:
+    def evaluate_configuration(cpe_prefix: str, node: dict[str, Any], version: str) -> bool | None:
         operator = node.get('operator', 'OR')
         negate = node.get('negate', False)
         cpe_matches = node.get('cpeMatch', [])
@@ -159,9 +160,9 @@ class NVD:
             return None
 
         if operator == 'AND':
-            final_result = all(results)
+            final_result: bool = all(results)
         elif operator == 'OR':
-            final_result = any(results)
+            final_result: bool = any(results)
         else:
             final_result = False
 
